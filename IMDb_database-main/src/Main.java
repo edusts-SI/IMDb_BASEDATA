@@ -7,6 +7,7 @@ import metodos_insercao.ListaDuplaEncadeada;
 import metodos_insercao.ListaEncadeada;
 import metodos_ordenacao.MergeSort;
 import metodos_pesquisa.*;
+import util.ExportadorMetricas;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -241,6 +242,10 @@ public class Main {
             long tempoMs = executarComCronometro(() -> aplicarAlgoritmo(lista, algoritmo), nomeExibicao(algoritmo));
             System.out.printf("│ %-19s │ %10d │ %13d │ %12d │%n",
                     nomeExibicao(algoritmo), tempoMs, lista.getMovimentacoes(), lista.getComparacoes());
+            // — exportacao de metrica (nao altera a logica acima) —
+            ExportadorMetricas.registrarResultado(
+                    "ListaArranjo_" + nomeExibicao(algoritmo), "Ordenacao",
+                    original.size(), tempoMs, lista.getComparacoes(), lista.getMovimentacoes());
         }
 
         imprimirRodapeTabela();
@@ -254,6 +259,10 @@ public class Main {
             long tempoMs = executarComCronometro(() -> aplicarAlgoritmo(lista, algoritmo), nomeExibicao(algoritmo));
             System.out.printf("│ %-19s │ %10d │ %13d │ %12d │%n",
                     nomeExibicao(algoritmo), tempoMs, lista.getMovimentacoes(), lista.getComparacoes());
+            // — exportacao de metrica (nao altera a logica acima) —
+            ExportadorMetricas.registrarResultado(
+                    "ListaEncadeada_" + nomeExibicao(algoritmo), "Ordenacao",
+                    original.size(), tempoMs, lista.getComparacoes(), lista.getMovimentacoes());
         }
 
         imprimirRodapeTabela();
@@ -267,6 +276,10 @@ public class Main {
             long tempoMs = executarComCronometro(() -> aplicarAlgoritmo(lista, algoritmo), nomeExibicao(algoritmo));
             System.out.printf("│ %-19s │ %10d │ %13d │ %12d │%n",
                     nomeExibicao(algoritmo), tempoMs, lista.getMovimentacoes(), lista.getComparacoes());
+            // — exportacao de metrica (nao altera a logica acima) —
+            ExportadorMetricas.registrarResultado(
+                    "ListaDupla_" + nomeExibicao(algoritmo), "Ordenacao",
+                    original.size(), tempoMs, lista.getComparacoes(), lista.getMovimentacoes());
         }
 
         imprimirRodapeTabela();
@@ -284,6 +297,11 @@ public class Main {
         System.out.printf( "│ %-23s │ %20d │%n", "Altura da arvore",       arvore.altura());
         System.out.printf( "│ %-23s │ %20d │%n", "Comparacoes (insercao)", arvore.getComparacoes());
         System.out.println("└─────────────────────────┴──────────────────────┘");
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "BST", "Insercao", original.size(), tempoMs, arvore.getComparacoes());
+        ExportadorMetricas.registrarResultado(
+                "BST", "Altura", original.size(), arvore.altura(), 0);
     }
 
     private static void testarArvoreAVL(ArrayList<TitleBasic> original) {
@@ -299,9 +317,17 @@ public class Main {
         System.out.printf( "│ %-23s │ %20d │%n", "Fat. balanceamento (raiz)",    arvore.fatorBalanceamento());
         System.out.printf( "│ %-23s │ %20d │%n", "Comparacoes (insercao)",       arvore.getComparacoes());
         System.out.println("└─────────────────────────┴──────────────────────┘");
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "AVL", "Insercao", original.size(), tempoMs, arvore.getComparacoes());
+        ExportadorMetricas.registrarResultado(
+                "AVL", "Altura", original.size(), arvore.altura(), 0);
     }
 
     private static void executarTodos(ArrayList<TitleBasic> original) {
+        // Reinicia o CSV para evitar acumulo de execucoes anteriores
+        ExportadorMetricas.limparArquivo();
+
         System.out.println("\n--- Comparativo: Arvores ---");
         System.out.println("┌─────────────────┬────────────┬────────┬──────────────┐");
         System.out.printf( "│ %-15s │ %10s │ %6s │ %12s │%n", "Estrutura", "Tempo (ms)", "Altura", "Comparacoes");
@@ -311,11 +337,21 @@ public class Main {
         long t1 = executarComCronometro(() -> bst.inserirTodos(original), "ArvoreBinaria");
         System.out.printf("│ %-15s │ %10d │ %6d │ %12d │%n",
                 "ArvoreBinaria", t1, bst.altura(), bst.getComparacoes());
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "BST", "Insercao", original.size(), t1, bst.getComparacoes());
+        ExportadorMetricas.registrarResultado(
+                "BST", "Altura", original.size(), bst.altura(), 0);
 
         ArvoreAVL avl = new ArvoreAVL();
         long t2 = executarComCronometro(() -> avl.inserirTodos(original), "ArvoreAVL");
         System.out.printf("│ %-15s │ %10d │ %6d │ %12d │%n",
                 "ArvoreAVL", t2, avl.altura(), avl.getComparacoes());
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "AVL", "Insercao", original.size(), t2, avl.getComparacoes());
+        ExportadorMetricas.registrarResultado(
+                "AVL", "Altura", original.size(), avl.altura(), 0);
 
         System.out.println("└─────────────────┴────────────┴────────┴──────────────┘");
 
@@ -419,6 +455,10 @@ public class Main {
         long t1f = System.nanoTime();
         System.out.printf("│ %-34s │ %16.4f │ %12d │%n",
                 "Sequencial O(n)", (t1f - t1i) / 1_000_000.0, pesqSeq.getConsultas());
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "Sequencial", "Busca", original.size(),
+                (t1f - t1i) / 1_000_000, pesqSeq.getConsultas());
 
         // 2. Pesquisa Binaria O(log n) — lista ja ordenada por tconstId
         PesquisaBinaria pesqBin = new PesquisaBinaria();
@@ -427,6 +467,10 @@ public class Main {
         long t2f = System.nanoTime();
         System.out.printf("│ %-34s │ %16.4f │ %12d │%n",
                 "Binaria O(log n)", (t2f - t2i) / 1_000_000.0, pesqBin.getConsultas());
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "Binaria", "Busca", original.size(),
+                (t2f - t2i) / 1_000_000, pesqBin.getConsultas());
 
         // 3. Busca na Arvore Binaria (BST)
         bst.resetComparacoes();
@@ -435,6 +479,10 @@ public class Main {
         long t3f = System.nanoTime();
         System.out.printf("│ %-34s │ %16.4f │ %12d │%n",
                 "Arvore Binaria BST (O(log n)*)", (t3f - t3i) / 1_000_000.0, bst.getComparacoes());
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "BST", "Busca", original.size(),
+                (t3f - t3i) / 1_000_000, bst.getComparacoes());
 
         // 4. Busca na Arvore AVL
         avl.resetComparacoes();
@@ -443,6 +491,10 @@ public class Main {
         long t4f = System.nanoTime();
         System.out.printf("│ %-34s │ %16.4f │ %12d │%n",
                 "Arvore AVL (O(log n))", (t4f - t4i) / 1_000_000.0, avl.getComparacoes());
+        // — exportacao de metrica (nao altera a logica acima) —
+        ExportadorMetricas.registrarResultado(
+                "AVL", "Busca", original.size(),
+                (t4f - t4i) / 1_000_000, avl.getComparacoes());
 
         System.out.println("└────────────────────────────────────┴──────────────────┴──────────────┘");
         System.out.println("  * BST nao balanceada: altura pode degenerar para O(n) em casos extremos.");
